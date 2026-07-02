@@ -223,6 +223,7 @@ impl DriftWm {
             os.zoom_target = None;
             os.zoom_animation_center = None;
             os.overview_return = None;
+            os.activities = false;
             os.momentum.accumulate(delta, time_ms);
             os.camera.x += delta.x;
             os.camera.y += delta.y;
@@ -245,6 +246,7 @@ impl DriftWm {
             os.zoom_target = None;
             os.zoom_animation_center = None;
             os.overview_return = None;
+            os.activities = false;
             os.momentum.accumulate(delta, time_ms);
             os.camera.x += delta.x;
             os.camera.y += delta.y;

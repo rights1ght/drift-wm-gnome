@@ -1,0 +1,109 @@
+/* DriftWM-GNOME — waybar style (GNOME Adwaita-inspired). */
+/* Palette borrowed from GNOME: dark neutral surfaces, accent blue #3584e4. */
+
+* {
+    /* CSS variables — change these two lines to re-theme the whole bar. */
+    --bg:        #1e1e1e;
+    --bg-fg:     rgba(0, 0, 0, 0.28);
+    --fg:        #ffffff;
+    --fg-dim:    #cdcdcd;
+    --accent:    #3584e4;
+    --accent-fg: #ffffff;
+    --warn:      #e01b24;
+    --font:      "Cantarell", "Noto Sans", "DejaVu Sans", sans-serif;
+
+    border: none;
+    border-radius: 0;
+    min-height: 0;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: normal;
+    color: var(--fg);
+}
+
+window#waybar {
+    /* Solid top bar matching the GNOME panel. */
+    background-color: var(--bg);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Each module is a pill so the centered clock reads like a GNOME clock chip. */
+#workspaces,
+#clock,
+#pulseaudio,
+#network,
+#backlight,
+#battery,
+#custom-notifications,
+#tray,
+#custom-launcher,
+#custom-activities,
+#taskbar {
+    padding: 4px 12px;
+    margin: 4px 0;
+    background-color: alpha(var(--fg), 0.06);
+    border-radius: 12px;
+}
+
+#custom-activities,
+#custom-launcher {
+    margin-left: 6px;
+    font-weight: 600;
+    color: var(--accent-fg);
+    background-color: var(--accent);
+}
+
+#custom-activities:hover,
+#custom-launcher:hover,
+#wlr-taskbar button:hover {
+    background-color: alpha(var(--accent), 0.85);
+}
+
+/* Centered clock: a touch larger, slight elevation. */
+#clock {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+/* wlr/taskbar (foreign toplevel) — window list on the left. */
+#taskbar {
+    background-color: transparent;
+    padding: 0;
+    margin: 0;
+}
+#wlr-taskbar {
+    padding: 0 6px;
+}
+#wlr-taskbar button {
+    padding: 0 8px;
+    margin: 4px 2px;
+    border-radius: 10px;
+    background-color: transparent;
+    color: var(--fg-dim);
+}
+#wlr-taskbar button.active {
+    background-color: alpha(var(--accent), 0.25);
+    color: var(--fg);
+}
+
+/* Right-side system modules. */
+#pulseaudio { color: var(--fg-dim); }
+#network    { color: var(--fg-dim); }
+#network.disconnected { color: var(--warn); }
+#backlight  { color: var(--fg-dim); }
+#battery {
+    color: var(--fg-dim);
+}
+#battery.warning  { color: #f5c211; }
+#battery.critical { color: var(--warn); }
+#battery.charging { color: #57e389; }
+
+#tray {
+    margin-right: 6px;
+}
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+}

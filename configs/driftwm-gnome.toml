@@ -1,0 +1,247 @@
+# =============================================================================
+# DriftWM-GNOME — main compositor config
+# =============================================================================
+# A GNOME-shell-flavored config for the driftwm infinite-canvas compositor.
+#
+# Install:  copy this to ~/.config/driftwm/config.toml
+#   or run: driftwm --config /path/to/driftwm-gnome.toml
+#
+# It wires up:
+#   * the GNOME UI (waybar panel, fuzzel launcher, swaync notifications)
+#     via [autostart],
+#   * the Super-tap "Activities" overview (zoom-out to see every window),
+#   * GNOME-familiar keybindings,
+#   * a GNOME-like dot-grid background and window decorations.
+#
+# Every field below is documented exhaustively in config.reference.toml.
+
+# Super as the primary modifier (GNOME uses Super for everything).
+mod_key = "super"
+
+# Cursor follows focus like GNOME's "focus on hover" (off by default — set to
+# true if you want sloppy focus).
+focus_follows_mouse = false
+
+# Windows are placed at the canvas center under the camera on first map.
+window_placement = "center"
+
+# -----------------------------------------------------------------------------
+# [autostart] — GNOME desktop components.
+# -----------------------------------------------------------------------------
+# driftwm spawns each entry through `sh -c` 100ms after the compositor starts
+# (once WAYLAND_DISPLAY is published), so GTK apps connect cleanly. Each runs
+# detached from the compositor's lifetime.
+#
+# The waybar/swaync entries point at THIS repo's configs via absolute paths
+# resolved against $DRIFTWM_GNOME_CONFIG_DIR (set by the install scripts). If
+# that var is unset, the commands fall back to the user config dir.
+[autostart]
+# The GNOME Activities overview is bound to Super-tap below; the panel button
+# also toggles it via `driftwm msg`.
+panel    = "waybar -c \"${DRIFTWM_GNOME_CONFIG_DIR:-$HOME/.config/driftwm-gnome}/waybar/config.jsonc\" -s \"${DRIFTWM_GNOME_CONFIG_DIR:-$HOME/.config/driftwm-gnome}/waybar/style.css\""
+notif    = "swaync -c \"${DRIFTWM_GNOME_CONFIG_DIR:-$HOME/.config/driftwm-gnome}/swaync/config.json\" -s \"${DRIFTWM_GNOME_CONFIG_DIR:-$HOME/.config/driftwm-gnome}/swaync/style.css\""
+# dbus/portal stack so GTK apps behave like under a real GNOME session.
+dbus     = "dbus-update-activation-environment --all"
+portal   = "/usr/lib/xdg-desktop-portal -r & /usr/lib/xdg-desktop-portal-gtk -r"
+polkit   = "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
+
+# -----------------------------------------------------------------------------
+# Input
+# -----------------------------------------------------------------------------
+[input.keyboard]
+# GNOME's default layout handling. Change layout/variant/options for your locale.
+layout = "us"
+repeat_rate = 33          # keys/sec  (GNOME default)
+repeat_delay = 500        # ms before repeat begins
+# Layout-independent bindings: pressing physical "Q" position fires the
+# keybinding even on a non-US layout. GNOME-friendly.
+layout_independent = true
+
+[input.trackpad]
+tap_to_click = true       # tap-to-click, GNOME default
+natural_scroll = true
+tap_and_drag = true
+accel_speed = 0.0
+disable_while_typing = true
+
+[input.mouse]
+natural_scroll = true
+
+[input.touch]
+enable = true
+
+[cursor]
+theme = "Adwaita"
+size = 24
+inactive_opacity = 0.6
+
+# -----------------------------------------------------------------------------
+# Navigation / animation — Activities feel
+# -----------------------------------------------------------------------------
+[navigation]
+# How fast the Activities zoom-out/return animates. 0.15 ≈ a GNOME-smooth
+# ~250ms ease. Higher = snappier.
+animation_speed = 0.18
+auto_navigate_on_close = true
+drift = 0.5              # trackpad fling coasting (0..1)
+trackpad_speed = 1.0
+mouse_speed = 1.0
+touch_speed = 1.0
+pan_step = 200.0         # px per Mod+Ctrl+Arrow pan
+nudge_step = 20          # px per Mod+Shift+Arrow window nudge
+
+[navigation.edge_pan]
+cursor_pan = true        # bare cursor at an edge pans the canvas
+
+# -----------------------------------------------------------------------------
+# Zoom — the "Activities" zoom level
+# -----------------------------------------------------------------------------
+[zoom]
+step = 1.15              # each ZoomIn/Out multiplies zoom by this
+fit_padding = 60         # px gutter around windows in Activities overview
+reset_on_new_window = false
+reset_on_activation = true
+
+# -----------------------------------------------------------------------------
+# Keybindings
+# -----------------------------------------------------------------------------
+# `super` on its own (no other key) is a *tap* binding: it fires when Super is
+# pressed and released with nothing else on top — that's the GNOME Activities
+# key. It toggles the Activities overview (zoom-out to see every window; click
+# a window to select it, or tap Super again to dismiss).
+[keybindings]
+"super"        = "activities-toggle"  # Activities overview (Super tap)
+"mod+shift+space" = "home-toggle"  # back to canvas origin / last position
+
+"mod+return"   = "exec-terminal"
+"mod+d"        = "exec-launcher"   # fuzzel app grid (GNOME Super)
+"mod+space"    = "exec-launcher"   # alt launcher key
+"mod+q"        = "close-window"
+"mod+shift+q"  = "quit"            # driftwm Q&A warns — bind Ctrl+Alt+Del-style?
+"mod+f"        = "toggle-fullscreen"
+"mod+m"        = "fit-window"      # zoom a window to fit the screen
+"mod+a"        = "home-toggle"     # GNOME Activities-like "home" anchor
+"mod+c"        = "center-window"   # center the focused window
+"mod+x"        = "focus-center"    # focus whatever's under the cursor
+
+# Pan the canvas with the keyboard (Mod+Ctrl+Arrows).
+"mod+ctrl+up"    = "pan-viewport up"
+"mod+ctrl+down"  = "pan-viewport down"
+"mod+ctrl+left"  = "pan-viewport left"
+"mod+ctrl+right" = "pan-viewport right"
+
+# Zoom in/out/reset.
+"mod+equal"  = "zoom-in"
+"mod+minus"  = "zoom-out"
+"mod+0"      = "zoom-reset"
+
+# Quick-canvas anchors (like GNOME workspaces, but spatial).
+"mod+1"      = "go-to-position -1750 1750"
+"mod+2"      = "go-to-position 1750 1750"
+"mod+3"      = "go-to-position 1750 -1750"
+"mod+4"      = "go-to-position -1750 -1750"
+
+# Directional window navigation (Mod+Arrows).
+"mod+up"     = "center-nearest up"
+"mod+down"   = "center-nearest down"
+"mod+left"   = "center-nearest left"
+"mod+right"  = "center-nearest right"
+
+# Alt-Tab window cycling (GNOME behavior).
+"alt+tab"      = "cycle-windows forward"
+"alt+shift+tab" = "cycle-windows backward"
+
+# Lock screen (GNOME Super+L).
+"mod+l"        = "spawn swaylock -f -c 000000 -kl"
+
+# -----------------------------------------------------------------------------
+# Mouse bindings (context-aware)
+# -----------------------------------------------------------------------------
+[mouse]
+resize_on_border = true
+decoration_resize_snapped = true
+decoration_fit_snapped = true
+
+[mouse.on-window]
+# Alt-drag moves / resizes, like GNOME's keyboard-driven move.
+"alt+left"   = "move-window"
+"alt+shift+left" = "move-snapped-windows"
+"alt+right"  = "resize-window"
+"alt+shift+right" = "resize-window-snapped"
+
+[mouse.on-canvas]
+# Bare left-drag on empty canvas pans the viewport.
+"left" = "pan-viewport"
+"trackpad-scroll" = "pan-viewport"
+"wheel-scroll" = "zoom"
+
+[mouse.anywhere]
+"mod+left" = "pan-viewport"
+"mod+ctrl+left" = "center-nearest"
+
+# -----------------------------------------------------------------------------
+# Gesture bindings (trackpad)
+# -----------------------------------------------------------------------------
+[gestures]
+swipe_threshold = 0.3
+pinch_in_threshold = 0.15
+pinch_out_threshold = 0.2
+
+[gestures.anywhere]
+# 3-finger swipe pans, 2-finger pinch zooms — natural GNOME multi-touch.
+"3-swipe"   = "pan-viewport"
+"2-pinch"   = "zoom"
+# 4-finger pinch-in = Activities overview (zoom-to-fit), like GNOME.
+"4-pinch-in"  = "zoom-to-fit"
+"4-pinch-out" = "home-toggle"
+
+# -----------------------------------------------------------------------------
+# Background — GNOME "dot grid" style canvas
+# -----------------------------------------------------------------------------
+[background]
+type = "shader"
+cache_shader = true
+
+[decorations]
+# Adwaita-ish title bars.
+bg_color = "#353535"
+fg_color = "#ffffff"
+corner_radius = 10
+default_mode = "csd"
+border_width = 1
+border_color = "#1e1e1e"
+border_color_focused = "#3584e4"
+shadow = true
+title_bar_height = 28
+font = "Cantarell"
+font_size = 13
+title_align = "center"
+
+# -----------------------------------------------------------------------------
+# Environment exported to child processes
+# -----------------------------------------------------------------------------
+[env]
+XDG_CURRENT_DESKTOP = "GNOME"
+XDG_SESSION_DESKTOP = "driftwm-gnome"
+XDG_SESSION_TYPE = "wayland"
+MOZ_ENABLE_WAYLAND = "1"
+QT_QPA_PLATFORM = "wayland"
+# Let toolkit cursor theme match [cursor] above.
+XCURSOR_THEME = "Adwaita"
+XCURSOR_SIZE = "24"
+
+[xwayland]
+enabled = true
+path = "xwayland-satellite"
+
+# -----------------------------------------------------------------------------
+# Window rules — treat panel/launcher/notifications as special.
+# -----------------------------------------------------------------------------
+# waybar/swaync are wlr-layer-shell surfaces (auto-handled). fuzzel is too.
+# These rules apply to regular xdg-toplevel windows you want pinned or placed.
+
+[[window_rules]]
+# Example: keep a specific app pinned to the screen (ignores pan/zoom).
+# Uncomment and set app_id to enable.
+# app_id = "com.example.pinnedapp"
+# pinned_to_screen = true

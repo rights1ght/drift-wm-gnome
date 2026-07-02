@@ -46,6 +46,7 @@ impl DriftWm {
                     | Action::ReloadConfig
                     | Action::SwitchLayout(_)
                     | Action::ToggleCursorPan
+                    | Action::ActivitiesToggle
             )
         {
             self.exit_fullscreen();
@@ -85,6 +86,7 @@ impl DriftWm {
                     os.zoom_target = None;
                     os.zoom_animation_center = None;
                     os.overview_return = None;
+                    os.activities = false;
                     os.zoom
                 }) else {
                     return;
@@ -336,6 +338,7 @@ impl DriftWm {
                 let zoom = self.zoom();
                 let target_camera = Point::from((x - vc.x / zoom, -y - vc.y / zoom));
                 self.set_overview_return(None);
+                self.set_activities(false);
                 self.set_camera_target(Some(target_camera));
             }
             Action::ZoomIn => {
@@ -402,6 +405,9 @@ impl DriftWm {
                         self.fit_to_bbox(bbox);
                     }
                 }
+            }
+            Action::ActivitiesToggle => {
+                self.toggle_activities();
             }
             Action::ToggleFullscreen => {
                 let focused = self.focused_window().filter(|w| !w.is_widget());
@@ -601,7 +607,7 @@ impl DriftWm {
     }
 
     /// If an overview-return is pending, animate back to it and return true.
-    fn try_restore_overview(&mut self) -> bool {
+    pub(crate) fn try_restore_overview(&mut self) -> bool {
         let Some((saved_camera, saved_zoom)) = self.overview_return() else {
             return false;
         };
@@ -619,7 +625,10 @@ impl DriftWm {
     /// Animate zoom + camera to fit `bbox` inside the viewport. Saves the
     /// current camera/zoom into `overview_return` so the next zoom-to-fit
     /// press toggles back.
-    fn fit_to_bbox(&mut self, bbox: smithay::utils::Rectangle<i32, smithay::utils::Logical>) {
+    pub(crate) fn fit_to_bbox(
+        &mut self,
+        bbox: smithay::utils::Rectangle<i32, smithay::utils::Logical>,
+    ) {
         let usable = self.get_usable_area();
         let vc = self.usable_center_screen();
         let fit_zoom = canvas::zoom_to_fit(bbox, usable.size, self.config.zoom_fit_padding);
@@ -636,6 +645,7 @@ impl DriftWm {
     /// Animate zoom to `target_zoom`, anchored on viewport center (for keyboard actions).
     pub(crate) fn zoom_to_anchored(&mut self, target_zoom: f64) {
         self.set_overview_return(None);
+        self.set_activities(false);
         let vc = self.usable_center_screen();
         let camera = self.camera();
         let zoom = self.zoom();

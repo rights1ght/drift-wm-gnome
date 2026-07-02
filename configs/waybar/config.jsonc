@@ -1,0 +1,133 @@
+{
+    // DriftWM-GNOME — waybar top panel (GNOME-shell style).
+    // Loaded by driftwm's [autostart] as:
+    //   waybar -c <repo>/configs/waybar/config.jsonc -s <repo>/configs/waybar/style.css
+    //
+    // Layout (top edge, exclusive zone):
+    //   [ activities | workspaces ]    [ clock (centered) ]    [ tray | system ]
+    "layer": "top",
+    "position": "top",
+    "height": 32,
+    "spacing": 8,
+    // Anchor-center keeps the clock dead-center even when the side modules
+    // have very different widths (matches GNOME's centered clock).
+    "modules-left": [
+        "custom/activities",
+        "custom/launcher",
+        "wlr/taskbar"
+    ],
+    "modules-center": [
+        "clock"
+    ],
+    "modules-right": [
+        "pulseaudio",
+        "network",
+        "backlight",
+        "battery",
+        "custom/notifications",
+        "tray"
+    ],
+
+    "custom/activities": {
+        "format": " Activities",
+        "tooltip": false,
+        "on-click": "driftwm msg exec-action activities-toggle"
+    },
+    "custom/launcher": {
+        "format": " Apps",
+        "tooltip-format": "Application launcher (fuzzel)",
+        "on-click": "fuzzel",
+        "on-click-right": "driftwm msg exec-action ExecTerminal"
+    },
+    "wlr/taskbar": {
+        "format": "{icon} {name}",
+        "icon-size": 18,
+        "tooltip-format": "{title}",
+        "on-click": "activate",
+        "on-click-middle": "close",
+        "ignore-list": [],
+        "rewrite": {
+            "(.*) - Mozilla Firefox": "Firefox: $1",
+            "(.*) - Visual Studio Code": "Code: $1"
+        }
+    },
+    "clock": {
+        "format": "{:%a %e %b  %H:%M}",
+        "format-alt": "{:%Y-%m-%d}",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "weeks-pos": "left",
+            "on-scroll": 1,
+            "format": {
+                "months": "<span color='#ffffff'><b>{}</b></span>",
+                "weeks": "<span color='#9b8a8a'><b>W{}</b></span>",
+                "weekdays": "<span color='#e0af68'><b>{}</b></span>",
+                "days": "<span color='#bbb'>{}</span>",
+                "today": "<span color='#7aa2f7'><b><u>{}</u></b></span>"
+            }
+        },
+        "actions": {
+            "on-click-right": "mode",
+            "on-scroll-forward": "shift_up",
+            "on-scroll-backward": "shift_down"
+        }
+    },
+    "pulseaudio": {
+        "scroll-step": 5,
+        "format": "{icon} {volume}%  {format_source}",
+        "format-muted": " Mute",
+        "format-icons": {
+            "headphone": "🎧",
+            "default": ["🔈", "🔉", "🔊"]
+        },
+        "tooltip-format": "{volume}% • {desc}",
+        "on-click": "pavucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    },
+    "network": {
+        "format-wifi": " {essid} ({signalStrength}%)",
+        "format-ethernet": " {ipaddr}/{cidr}",
+        "format-disconnected": "⚠  Disconnected",
+        "tooltip-format-wifi": "{ifname}: {essid} ({signalStrength}%)",
+        "on-click": "nm-connection-editor"
+    },
+    "backlight": {
+        "format": "{icon}  {percent}%",
+        "format-icons": ["", "", "", "", "", "", ""],
+        "on-scroll-up": "brightnessctl set +5%",
+        "on-scroll-down": "brightnessctl set 5%-"
+    },
+    "battery": {
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{icon}  {capacity}%",
+        "format-charging": " {capacity}%",
+        "format-plugged": " {capacity}%",
+        "format-icons": ["", "", "", "", ""],
+        "tooltip-format": "{time}, consumed {power}"
+    },
+    "custom/notifications": {
+        "tooltip": false,
+        "format": "{icon} ",
+        "format-icons": {
+            "none": "🔔",
+            "notification": "🔔<span foreground='#e0af68'><sup>•</sup></span>",
+            "dnd-notification": "🔕",
+            "dnd-none": "🔕",
+            "inhibited-notification": "🔔<span foreground='#9ece6a'><sup>•</sup></span>"
+        },
+        "return-type": "json",
+        "exec-if": "which swaync-client",
+        "exec": "swaync-client -swb",
+        "on-click": "swaync-client -t -sw",
+        "on-click-right": "swaync-client -d -sw",
+        "escape": true
+    },
+    "tray": {
+        "spacing": 8,
+        "icon-size": 18
+    }
+}

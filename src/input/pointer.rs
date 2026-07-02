@@ -94,6 +94,20 @@ impl DriftWm {
             self.set_last_scroll_pan(None);
             self.with_output_state(|os| os.momentum.stop());
 
+            // Activities mode: a bare left click selects the window under the
+            // pointer and zooms back to it. Any other button exits Activities
+            // without selecting. This runs before fullscreen/layer/decoration
+            // dispatch so the overview always gets first dibs.
+            if self.activities() {
+                if button == config::BTN_LEFT {
+                    self.activities_click_select();
+                } else {
+                    self.set_activities(false);
+                    let _ = self.try_restore_overview();
+                }
+                return;
+            }
+
             // A 3-finger tap (LRM button map) generates BTN_MIDDLE.
             // Buffer it — if a 3-finger swipe follows within 300ms, suppress
             // the click and enter window-move mode. Otherwise flush to client (paste).

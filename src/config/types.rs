@@ -64,6 +64,10 @@ pub enum Action {
     ZoomReset,
     ZoomToFit,
     ZoomToFitSnapped,
+    /// GNOME-style "Activities" overview: toggle the zoom-to-fit view and mark
+    /// the output as in-activities so clicks select a window instead of panning.
+    /// Distinct from `ZoomToFit` because it drives the activities input mode.
+    ActivitiesToggle,
     ToggleFullscreen,
     FitWindow,
     FitWindowSnapped,

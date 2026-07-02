@@ -1,3 +1,4 @@
+mod activities;
 mod animation;
 mod cluster_snapshot;
 mod cursor;
@@ -234,6 +235,10 @@ pub struct OutputState {
     pub last_rendered_zoom: f64,
     pub overview_return: Option<(Point<f64, Logical>, f64)>,
     pub camera_target: Option<Point<f64, Logical>>,
+    /// GNOME-style Activities mode is active on this output. Set on entry, the
+    /// overview animation is zoom-to-fit; while set, a left click selects the
+    /// window under the pointer (zooms back to it at 100%) instead of panning.
+    pub activities: bool,
     pub last_scroll_pan: Option<Instant>,
     pub momentum: MomentumState,
     pub panning: bool,
@@ -265,6 +270,7 @@ pub fn init_output_state(
             last_rendered_zoom: f64::NAN,
             overview_return: None,
             camera_target: None,
+            activities: false,
             last_scroll_pan: None,
             momentum: MomentumState::new(drift),
             panning: false,
@@ -1513,6 +1519,15 @@ impl DriftWm {
             output_state(&o).panning = val;
         }
     }
+    pub fn activities(&self) -> bool {
+        self.active_output()
+            .is_some_and(|o| output_state(&o).activities)
+    }
+    pub fn set_activities(&mut self, val: bool) {
+        if let Some(o) = self.active_output() {
+            output_state(&o).activities = val;
+        }
+    }
     pub fn edge_pan_velocity(&self) -> Option<Point<f64, Logical>> {
         self.active_output()
             .and_then(|o| output_state(&o).edge_pan_velocity)
@@ -1935,6 +1950,7 @@ mod tests {
             last_rendered_zoom: zoom,
             overview_return: None,
             camera_target: None,
+            activities: false,
             last_scroll_pan: None,
             momentum: MomentumState::new(0.96),
             panning: false,

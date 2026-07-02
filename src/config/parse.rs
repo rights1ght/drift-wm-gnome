@@ -155,6 +155,7 @@ pub fn parse_action(s: &str) -> Result<Action, String> {
         "zoom-reset" => Ok(Action::ZoomReset),
         "zoom-to-fit" => Ok(Action::ZoomToFit),
         "zoom-to-fit-snapped" => Ok(Action::ZoomToFitSnapped),
+        "activities-toggle" | "activities" => Ok(Action::ActivitiesToggle),
         "toggle-fullscreen" => Ok(Action::ToggleFullscreen),
         "fit-window" => Ok(Action::FitWindow),
         "fit-window-snapped" => Ok(Action::FitWindowSnapped),

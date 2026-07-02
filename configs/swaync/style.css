@@ -1,0 +1,95 @@
+/* DriftWM-GNOME — swaync style (GNOME notification aesthetic). */
+
+* {
+    --bg:        #1e1e1e;
+    --bg-light:  #2d2d2d;
+    --fg:        #ffffff;
+    --fg-dim:    #cdcdcd;
+    --accent:    #3584e4;
+    --warn:      #e01b24;
+    --success:   #57e389;
+
+    font-family: "Cantarell", "Noto Sans", sans-serif;
+}
+
+.notification-row {
+    outline: none;
+}
+.notification-row:focus,
+.notification-row:hover {
+    background: alpha(var(--accent), 0.10);
+}
+
+.notification {
+    border-radius: 14px;
+    margin: 6px 8px;
+    padding: 10px;
+    background: var(--bg-light);
+    border: 1px solid alpha(#ffffff, 0.06);
+}
+.notification-content {
+    padding: 6px;
+}
+.summary {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--fg);
+}
+.body {
+    font-size: 13px;
+    color: var(--fg-dim);
+}
+.notification-icon > image {
+    -gtk-icon-size: 36px;
+}
+
+/* Urgency variants. */
+.notification.low { border-left: 3px solid var(--accent); }
+.notification.normal { border-left: 3px solid var(--accent); }
+.notification.critical {
+    border-left: 3px solid var(--warn);
+    background: alpha(var(--warn), 0.10);
+}
+
+/* Control center shell. */
+.control-center {
+    background: var(--bg);
+    border: 1px solid alpha(#ffffff, 0.08);
+    border-radius: 16px;
+    padding: 8px;
+}
+.widget-title {
+    color: var(--fg);
+    font-weight: 700;
+    font-size: 15px;
+    padding: 8px;
+}
+.widget-title > button {
+    background: var(--accent);
+    color: var(--fg);
+    border-radius: 10px;
+    padding: 4px 12px;
+}
+.widget-dnd {
+    color: var(--fg-dim);
+    font-size: 13px;
+    padding: 6px 8px;
+}
+.widget-mpris {
+    background: var(--bg-light);
+    border-radius: 12px;
+    padding: 8px;
+}
+.widget-volume {
+    background: var(--bg-light);
+    border-radius: 12px;
+    padding: 8px;
+}
+
+/* Clear / action buttons. */
+.close-button {
+    background: alpha(var(--warn), 0.6);
+    color: var(--fg);
+    border-radius: 50%;
+    padding: 4px;
+}
